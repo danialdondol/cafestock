@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaféStock — Entity Relationship Diagram</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Crect x='4' y='4' width='24' height='24' fill='none' stroke='%231a1a1a' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  *{ box-sizing:border-box; }
+
+  html, body{
+    margin:0;
+    padding:0;
+    background:#ffffff;
+    color:#1a1a1a;
+    font-family:"Helvetica Neue", Helvetica, Arial, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .page{
+    max-width:1180px;
+    margin:0 auto;
+    padding:48px 40px 64px;
+  }
+
+  /* ---------- header ---------- */
+
+  header{
+    padding-bottom:14px;
+    border-bottom:1px solid #1a1a1a;
+    margin-bottom:36px;
+  }
+
+  h1{
+    font-size:19px;
+    font-weight:600;
+    letter-spacing:.01em;
+    margin:0 0 4px;
+  }
+
+  header p{
+    margin:0;
+    font-size:12px;
+    color:#737373;
+    letter-spacing:.01em;
+  }
+
+  /* ---------- diagram ---------- */
+
+  .canvas-wrap{
+    width:100%;
+    overflow:hidden;
+  }
+
+  .canvas{
+    position:relative;
+    width:1080px;
+    height:540px;
+    transform-origin:top left;
+  }
+
+  svg.links{
+    position:absolute;
+    top:0;
+    left:0;
+    width:1080px;
+    height:540px;
+    pointer-events:none;
+    overflow:visible;
+  }
+
+  .link path{
+    fill:none;
+    stroke:#2b2b2b;
+    stroke-width:1.25;
+    stroke-linejoin:miter;
+    stroke-linecap:butt;
+  }
+
+  .link text{
+    font-family:inherit;
+    font-size:12.5px;
+    font-weight:600;
+    fill:#333333;
+    letter-spacing:.02em;
+    paint-order:stroke;
+    stroke:#ffffff;
+    stroke-width:3.5px;
+    stroke-linejoin:round;
+  }
+
+  /* ---------- entity ---------- */
+
+  .entity{
+    position:absolute;
+    background:#ffffff;
+    border:1px solid #1a1a1a;
+    border-radius:0;
+  }
+
+  .entity-name{
+    height:34px;
+    display:flex;
+    align-items:center;
+    padding:0 10px;
+    background:#f2f2f2;
+    border-bottom:1px solid #1a1a1a;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.01em;
+    color:#1a1a1a;
+  }
+
+  .attr{
+    height:26px;
+    display:grid;
+    grid-template-columns:32px 1fr;
+    align-items:center;
+    padding:0 10px;
+    border-top:1px solid #e8e8e8;
+    font-size:12px;
+    color:#1a1a1a;
+  }
+
+  .attr:first-of-type{ border-top:none; }
+
+  .key{
+    font-size:9px;
+    font-weight:700;
+    letter-spacing:.04em;
+    line-height:1;
+  }
+
+  .key.pk{ color:#1a1a1a; }
+  .key.fk{ color:#9b9b9b; }
+
+  .name{ letter-spacing:.01em; }
+  .name.pk{ font-weight:700; }
+  .name.fk{ color:#4a4a4a; }
+
+  /* ---------- legend ---------- */
+
+  .legend{
+    margin-top:30px;
+    padding-top:16px;
+    border-top:1px solid #e0e0e0;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:26px;
+    font-size:11.5px;
+    color:#5c5c5c;
+  }
+
+  .legend span.item{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    white-space:nowrap;
+  }
+
+  .legend svg{ display:block; }
+
+  .legend b{
+    font-weight:700;
+    color:#1a1a1a;
+    font-size:9.5px;
+    letter-spacing:.04em;
+  }
+
+  .legend .sep{
+    color:#c8c8c8;
+    font-size:14px;
+  }
+
+  /* ---------- print ---------- */
+
+  @page{ size:A4 landscape; margin:12mm; }
+
+  @media print{
+    .page{ padding:0; max-width:none; }
+    .canvas-wrap{ overflow:visible; }
+    .legend{ margin-top:22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header>
+    <h1>CaféStock — Entity Relationship Diagram</h1>
+    <p>Five entities · four one-to-many relationships</p>
+  </header>
+
+  <div class="canvas-wrap">
+    <div class="canvas" id="canvas">
+
+      <svg class="links" viewBox="0 0 1080 540" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Categories 1 ──< N Ingredients -->
+        <g class="link">
+          <path d="M 320 113 H 400"/>
+          <path d="M 344 99 V 127"/>
+          <path d="M 376 113 L 400 99"/>
+          <path d="M 376 113 H 400"/>
+          <path d="M 376 113 L 400 127"/>
+          <text x="372" y="104" text-anchor="middle">1:N</text>
+        </g>
+
+        <!-- Suppliers 1 ──< N Ingredients -->
+        <g class="link">
+          <path d="M 320 276 H 360 V 200 H 400"/>
+          <path d="M 344 262 V 290"/>
+          <path d="M 376 200 L 400 186"/>
+          <path d="M 376 200 H 400"/>
+          <path d="M 376 200 L 400 214"/>
+          <text x="352" y="190" text-anchor="middle">1:N</text>
+        </g>
+
+        <!-- Ingredients 1 ──< N Stock Records -->
+        <g class="link">
+          <path d="M 680 143 H 760"/>
+          <path d="M 704 129 V 157"/>
+          <path d="M 736 143 L 760 129"/>
+          <path d="M 736 143 H 760"/>
+          <path d="M 736 143 L 760 157"/>
+          <text x="720" y="134" text-anchor="middle">1:N</text>
+        </g>
+
+        <!-- Users 1 ──< N Stock Records -->
+        <g class="link">
+          <path d="M 900 360 V 288"/>
+          <path d="M 886 344 H 914"/>
+          <path d="M 900 314 L 886 288"/>
+          <path d="M 900 314 V 288"/>
+          <path d="M 900 314 L 914 288"/>
+          <text x="908" y="332" text-anchor="start">1:N</text>
+        </g>
+
+      </svg>
+
+      <!-- Categories — 34 + 2*26 + 2 = 88 -->
+      <div class="entity" style="left:40px; top:70px; width:280px; height:88px;">
+        <div class="entity-name">Categories</div>
+        <div class="attr"><span class="key pk">PK</span><span class="name pk">id</span></div>
+        <div class="attr"><span class="key"></span><span class="name">name</span></div>
+      </div>
+
+      <!-- Suppliers — 34 + 3*26 + 2 = 114 -->
+      <div class="entity" style="left:40px; top:220px; width:280px; height:114px;">
+        <div class="entity-name">Suppliers</div>
+        <div class="attr"><span class="key pk">PK</span><span class="name pk">id</span></div>
+        <div class="attr"><span class="key"></span><span class="name">name</span></div>
+        <div class="attr"><span class="key"></span><span class="name">phone</span></div>
+      </div>
+
+      <!-- Ingredients — 34 + 8*26 + 2 = 244 -->
+      <div class="entity" style="left:400px; top:70px; width:280px; height:244px;">
+        <div class="entity-name">Ingredients</div>
+        <div class="attr"><span class="key pk">PK</span><span class="name pk">id</span></div>
+        <div class="attr"><span class="key"></span><span class="name">name</span></div>
+        <div class="attr"><span class="key"></span><span class="name">unit</span></div>
+        <div class="attr"><span class="key"></span><span class="name">quantity</span></div>
+        <div class="attr"><span class="key"></span><span class="name">low_stock_level</span></div>
+        <div class="attr"><span class="key"></span><span class="name">expiry_date</span></div>
+        <div class="attr"><span class="key fk">FK</span><span class="name fk">category_id</span></div>
+        <div class="attr"><span class="key fk">FK</span><span class="name fk">supplier_id</span></div>
+      </div>
+
+      <!-- Stock Records — 34 + 7*26 + 2 = 218 -->
+      <div class="entity" style="left:760px; top:70px; width:280px; height:218px;">
+        <div class="entity-name">Stock Records</div>
+        <div class="attr"><span class="key pk">PK</span><span class="name pk">id</span></div>
+        <div class="attr"><span class="key fk">FK</span><span class="name fk">ingredient_id</span></div>
+        <div class="attr"><span class="key fk">FK</span><span class="name fk">user_id</span></div>
+        <div class="attr"><span class="key"></span><span class="name">type</span></div>
+        <div class="attr"><span class="key"></span><span class="name">amount</span></div>
+        <div class="attr"><span class="key"></span><span class="name">reason</span></div>
+        <div class="attr"><span class="key"></span><span class="name">recorded_at</span></div>
+      </div>
+
+      <!-- Users — 34 + 4*26 + 2 = 140 -->
+      <div class="entity" style="left:760px; top:360px; width:280px; height:140px;">
+        <div class="entity-name">Users</div>
+        <div class="attr"><span class="key pk">PK</span><span class="name pk">id</span></div>
+        <div class="attr"><span class="key"></span><span class="name">name</span></div>
+        <div class="attr"><span class="key"></span><span class="name">email</span></div>
+        <div class="attr"><span class="key"></span><span class="name">password</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="legend">
+
+    <span class="item">
+      <svg width="34" height="16" viewBox="0 0 34 16">
+        <path d="M 1 8 H 33" stroke="#2b2b2b" stroke-width="1.25"/>
+        <path d="M 22 1 V 15" stroke="#2b2b2b" stroke-width="1.25"/>
+      </svg>
+      One
+    </span>
+
+    <span class="item">
+      <svg width="34" height="16" viewBox="0 0 34 16">
+        <path d="M 1 8 H 14" stroke="#2b2b2b" stroke-width="1.25"/>
+        <path d="M 14 8 L 33 1" stroke="#2b2b2b" stroke-width="1.25"/>
+        <path d="M 14 8 H 33" stroke="#2b2b2b" stroke-width="1.25"/>
+        <path d="M 14 8 L 33 15" stroke="#2b2b2b" stroke-width="1.25"/>
+      </svg>
+      Many
+    </span>
+
+    <span class="sep">|</span>
+
+    <span class="item"><b>PK</b> Primary key</span>
+    <span class="item"><b>FK</b> Foreign key</span>
+
+    <span class="sep">|</span>
+
+    <span class="item"><b>1:N</b> One-to-many</span>
+
+  </div>
+
+</div>
+
+<script>
+  // Scale the fixed-size diagram down to fit narrower windows.
+  (function () {
+    var wrap = document.querySelector('.canvas-wrap');
+    var canvas = document.getElementById('canvas');
+    var NATIVE_WIDTH = 1080;
+    var NATIVE_HEIGHT = 540;
+
+    function fit () {
+      var scale = Math.min(1, wrap.clientWidth / NATIVE_WIDTH);
+      canvas.style.transform = 'scale(' + scale + ')';
+      wrap.style.height = Math.round(NATIVE_HEIGHT * scale) + 'px';
+    }
+
+    fit();
+    window.addEventListener('resize', fit);
+  })();
+</script>
+
+</body>
+</html>

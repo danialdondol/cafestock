@@ -120,10 +120,43 @@ tested in Google Chrome. All data in the system is demonstration data.
 
 ## c) Entity-Relationship Diagram
 
-> **OWNER: Danial.** Insert the ERD as an image, then explain it in one
-> paragraph: the entities (users, categories, suppliers, ingredients, stock
-> records), their keys, and the relationships with their cardinality
-> (one-to-many, etc.). A diagram with no explanation loses marks.
+> **OWNER: Danial.** Diagram supplied by Danial. The explanation below was
+> drafted from it — confirm the wording before the final export.
+
+![CaféStock Entity Relationship Diagram — five entities: Categories, Suppliers, Ingredients, Stock Records and Users, joined by four one-to-many relationships](screenshots/erd.png)
+
+*Figure 1: Entity Relationship Diagram for CaféStock.*
+
+CaféStock stores its data in five tables. **Categories** (id, name) and
+**Suppliers** (id, name, phone) are simple reference tables that exist so an
+ingredient can be grouped and traced back to whoever supplied it.
+**Ingredients** (id, name, unit, quantity, low_stock_level, expiry_date,
+category_id, supplier_id) is the centre of the diagram: every ingredient
+belongs to exactly one category and one supplier, which is why both columns
+are foreign keys pointing into those tables. **Stock Records** (id,
+ingredient_id, user_id, type, amount, reason, recorded_at) holds one row per
+movement of stock, and **Users** (id, name, email, password) holds the
+accounts that may log in.
+
+The four relationships are all one-to-many. One category contains many
+ingredients, but each ingredient has a single category; the same holds for
+suppliers. One ingredient collects many stock records, forming a history
+rather than a snapshot. One user can create many stock records, which is what
+makes it possible to see who took an item out of the store. The framework's
+own supporting tables — migrations, password reset tokens and failed jobs —
+are omitted, since they hold no application data.
+
+Two design decisions are worth stating. First, the ingredient's **current
+quantity is stored on the ingredients table**, while stock records are
+history: recording a movement updates the quantity rather than recomputing it
+from the log, which keeps the list page fast. Second, **status is not stored
+anywhere**. Expired, expiring soon, low stock and normal are calculated at
+read time from `expiry_date` compared with today, and `quantity` compared
+with `low_stock_level`. This matters because a badge has to change by itself
+as days pass, without anything being written to the database. The
+low-stock level is kept per ingredient rather than as one global number,
+because a bag of flour and a bottle of syrup are not reordered at the same
+threshold.
 
 ---
 
