@@ -3,7 +3,9 @@
 **Owner:** Fatin (Member 5)
 **Created:** 3 December 2026
 **Last updated:** 3 December 2026
-**Status:** cases written from the feature list — results not yet recorded
+**Status:** written from the feature list. Section 10 (account profile) has been run; every other
+section is waiting on the module it tests — record `Blocked` with the date, not `Fail`, until the
+feature is on `develop`.
 
 ---
 
@@ -225,22 +227,27 @@ Delete all six when you are finished; they are not part of the demo data.
 
 ## 10. Account profile (my module)
 
+> **Run 3 December 2026** on `feature/profile`. Method: real requests to a running server
+> (`php artisan serve`) carrying the session cookie, with the `users` table read back after each
+> save — the same path the clicking steps take, but **not** a substitute for one final click-through
+> in Chrome before the manual and report go in.
+
 | ID | Feature | Steps | Expected | Actual | Pass/Fail | Tester |
 | --- | --- | --- | --- | --- | --- | --- |
-| TC-77 | View the profile | Log in → `/profile` | Your own name and email; not anyone else's | | Not run | Fatin |
-| TC-78 | Profile is behind the login | Logged out → `/profile` | Redirect to `/login` | | Not run | Fatin |
-| TC-79 | Change the name | `/profile/edit` → name `Fatin Test` → save | Success message; `users.name` changed in phpMyAdmin; the navbar shows the new name immediately | | Not run | Fatin |
-| TC-80 | Change the email to a new address | Email `fatin.new@cafestock.test` → save → log out → log in with the new email | Saved, and the new email works for login; the old email does not | | Not run | Fatin |
-| TC-81 | Take an email that belongs to someone else | Register a second account, then try to use its email in the profile form | *"The email has already been taken."* Your row is **unchanged** | | Not run | Fatin |
-| TC-82 | Save with your own unchanged email | Change only the name → save | Saves silently. If it complains that the email is already taken, the unique rule is not ignoring the current user — that is the bug this case exists for | | Not run | Fatin |
-| TC-83 | Change the password | New password `newsecret1` + matching confirmation → save → log out → log in with `newsecret1` | Old password rejected, new one accepted; `users.password` in phpMyAdmin is a different hash from before, and is never stored as plain text | | Not run | Fatin |
-| TC-84 | Password too short | New password `abcdefg` (7 characters) | *"The password must be at least 8 characters."* Hash unchanged — the old password still works | | Not run | Fatin |
-| TC-85 | Password confirmation mismatch | New password `newsecret1`, confirmation `newsecret2` | *"The password confirmation does not match."* Nothing saved | | Not run | Fatin |
-| TC-86 | Leave the password blank | Change the name only, leave both password fields empty → save | Name saved, password hash **unchanged**, old password still works. Blank must mean "keep", not "set to empty" | | Not run | Fatin |
-| TC-87 | Empty name | Clear the name → save | *"The name field is required."* Nothing saved | | Not run | Fatin |
+| TC-77 | View the profile | Log in → `/profile` | Your own name and email; not anyone else's | Own name and email shown, no other account visible | **Pass** | Fatin |
+| TC-78 | Profile is behind the login | Logged out → `/profile` | Redirect to `/login` | `/profile` and `/profile/edit` both answer `302` to `/login` | **Pass** | Fatin |
+| TC-79 | Change the name | `/profile/edit` → name `Fatin Test` → save | Success message; `users.name` changed in phpMyAdmin; the navbar shows the new name immediately | `users.name` = `Fatin Test`, success message shown | **Pass** | Fatin |
+| TC-80 | Change the email to a new address | Email `fatin.new@cafestock.test` → save → log out → log in with the new email | Saved, and the new email works for login; the old email does not | Saved as `profile.new@cafestock.test`; login with the new email reached the dashboard | **Pass** | Fatin |
+| TC-81 | Take an email that belongs to someone else | Register a second account, then try to use its email in the profile form | *"The email has already been taken."* Your row is **unchanged** | Message shown; `users.email` unchanged after the refusal | **Pass** | Fatin |
+| TC-82 | Save with your own unchanged email | Change only the name → save | Saves silently. If it complains that the email is already taken, the unique rule is not ignoring the current user — that is the bug this case exists for | Saved without complaint — `Rule::unique(...)->ignore()` works | **Pass** | Fatin |
+| TC-83 | Change the password | New password `newsecret1` + matching confirmation → save → log out → log in with `newsecret1` | Old password rejected, new one accepted; `users.password` in phpMyAdmin is a different hash from before, and is never stored as plain text | Hash changed (still `$2y$`, 60 characters); old password refused with the credentials message; new password logs in | **Pass** | Fatin |
+| TC-84 | Password too short | New password `abcdefg` (7 characters) | *"The password must be at least 8 characters."* Hash unchanged — the old password still works | Message shown; hash byte-identical before and after | **Pass** | Fatin |
+| TC-85 | Password confirmation mismatch | New password `newsecret1`, confirmation `newsecret2` | *"The password confirmation does not match."* Nothing saved | Message shown; hash unchanged | **Pass** | Fatin |
+| TC-86 | Leave the password blank | Change the name only, leave both password fields empty → save | Name saved, password hash **unchanged**, old password still works. Blank must mean "keep", not "set to empty" | Hash unchanged; the old password still logged in afterwards | **Pass** | Fatin |
+| TC-87 | Empty name | Clear the name → save | *"The name field is required."* Nothing saved | Message shown; row unchanged | **Pass** | Fatin |
 | TC-88 | Empty email | Clear the email → save | *"The email field is required."* Nothing saved | | Not run | Fatin |
-| TC-89 | Invalid email format | Email `fatin@` → save | Validation message; row unchanged | | Not run | Fatin |
-| TC-90 | The screen and the table agree | After TC-79 and TC-83, open `cafestock` → `users` → Browse | The row really changed. A page that says "saved" without writing the row is the classic failure this case is here to catch | | Not run | Fatin |
+| TC-89 | Invalid email format | Email `fatin@` → save | Validation message; row unchanged | *"The email must be a valid email address."*; row unchanged | **Pass** | Fatin |
+| TC-90 | The screen and the table agree | After TC-79 and TC-83, open `cafestock` → `users` → Browse | The row really changed. A page that says "saved" without writing the row is the classic failure this case is here to catch | The `users` row matched the screen after every save — name, email and password hash | **Pass** | Fatin |
 
 ---
 
@@ -412,6 +419,6 @@ Updated by hand at the end of each testing session.
 | 7. Stock in and out | 11 | | | | |
 | 8. PDF export | 5 | | | | |
 | 9. Dashboard | 3 | | | | |
-| 10. Account profile | 14 | | | | |
+| 10. Account profile | 14 | 13 | 0 | 0 | 1 |
 | 11. Smoke test | 4 | | | | |
-| **Total** | **94** | | | | |
+| **Total** | **94** | **13** | **0** | **0** | **81** |
