@@ -61,6 +61,12 @@ $ks-error: #B5442C;
     text-decoration: none;
 }
 
+.auth-brand img {
+    display: block;
+    width: 190px;
+    height: auto;
+}
+
 .auth-brand:hover {
     color: $ks-green;
     text-decoration: none;
@@ -271,6 +277,10 @@ $ks-error: #B5442C;
         max-width: none;
     }
 
+    .auth-brand img {
+        width: 160px;
+    }
+
     .auth-title {
         font-size: 2rem;
     }
@@ -278,4 +288,10 @@ $ks-error: #B5442C;
     .auth-photo {
         display: none;
     }
+}
+
+.app-brand-mark {
+    width: auto;
+    height: 34px;
+    margin-right: 8px;
 }
